@@ -10,14 +10,16 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Optional local data whose upstream repositories declare no explicit license.
-# These files remain usable on the local machine but must not be committed here.
-assets/guhanyu/
-assets/classical/raw/
-assets/classical/division/
-assets/classical/division_index.json
+# Secrets, provider credentials, and per-user configuration
+.env
+.env.*
+!.env.example
+*.secret
+*.pem
+*.key
 
 # Optional data downloaded from third-party services at the user's request.
+# Not part of the current full snapshot; never let a local fetch be committed accidentally.
 assets/shuowen/
 
 # Local drafts, caches, and temporary files

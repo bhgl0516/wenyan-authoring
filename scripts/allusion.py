@@ -24,7 +24,7 @@
     python allusion.py --from 世说新语
 
     # 仿写检测
-    python allusion.py --check "霜天寥廓。正西风紧，木叶纷落。"
+    python allusion.py --check "白日依山尽，黄河入海流。"
     python allusion.py --check-file draft.txt
     python allusion.py --check "..." --min-n 5 --top 20
 """

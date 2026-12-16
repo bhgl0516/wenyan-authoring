@@ -176,21 +176,16 @@ python scripts/lookup.py 阿 --json
 
 ## 数据、安装与测试
 
-脚本从 `assets/` 读取数据，正常情况下不必联网（zdic 在线查询除外）。GitHub 发布版随库分发上游已明确采用 MIT 许可的数据；`guhanyu`、殆知阁总集原文及由后者生成的分代语料因上游未声明许可，不随发布版分发，需自行决定是否从上游取得。若缺数据，在 skill 根目录按需执行：
+脚本从 `assets/` 读取数据，正常情况下不必联网（`lookup.py` 默认会尝试 zdic 在线补充，可加 `--no-network` 关闭）。**当前公开快照已随库保存本地截至整理时取得的全部数据**（`assets/shuowen/` 除外），克隆后诗律、词谱、古汉语字典、典故、诗词语料与唐前散文分代查询均可直接使用，下列命令只用于按需更新、修复或重新取得，不是首次使用的前置步骤。若要用说文，或手动删除了某目录后需要补回，在 skill 根目录按需执行：
 
 ```bash
-python scripts/fetch_data.py --rhyme --include-big       # 韵书与词谱（发布版已含）
-python scripts/fetch_data.py --xinhua --allusion --poetry --classical
-python scripts/fetch_data.py --poetry-full              # 全唐诗宋词，供字面重合查询
+python scripts/fetch_data.py --rhyme --include-big       # 更新韵书与词谱
+python scripts/fetch_data.py --guhanyu --classical-big --include-big --classical-divisions
+python scripts/fetch_data.py --poetry-full              # 仅在全唐诗/宋词分片缺失时补回
 python scripts/fetch_data.py --shuowen --shuowen-limit 500   # 说文（上游 Apache-2.0）
-
-# 以下来源未声明开放许可：仅在自行确认可使用后执行
-python scripts/fetch_data.py --guhanyu                  # 本地古汉语字典
-python scripts/fetch_data.py --classical-big --include-big
-python scripts/fetch_data.py --classical-divisions       # 由上一条下载的总集生成
 ```
 
-数据来源、许可与分发范围见 `THIRD_PARTY_NOTICES.md`，详细说明见 `references/训诂与词义参考.md` 及 `scripts/fetch_data.py`。本地资产是历代辑佚／整理语料，可能有误收、误字、版本差异；校验结果应把韵书、词谱、语料版本作为前提说明，不作为绝对文学审判。
+根目录 `LICENSE` 的 MIT 仅覆盖本项目原创代码、测试与文档，不覆盖第三方数据。韵书、新华字典与 chinese-poetry 语料为 MIT；`guhanyu` 与殆知阁总集及其派生分代数据因上游未声明开放许可，随快照按原样附带并如实注明来源，**不纳入 MIT**，二次分发前请核对原仓库最新说明。完整目录映射与许可边界见 `THIRD_PARTY_NOTICES.md`，设计借鉴见 `ACKNOWLEDGEMENTS.md`，训诂说明见 `references/训诂与词义参考.md`。本地资产是历代辑佚／整理语料，可能有误收、误字、版本差异；校验结果应把韵书、词谱、语料版本作为前提说明，不作为绝对文学审判。
 
 ```bash
 # 回归测试（在 skill 根目录）
@@ -203,6 +198,9 @@ python tests/test_prose_long_sentence.py
 ```
 wenyan-authoring/
 ├── SKILL.md
+├── README.md                 克隆、宿主配置、零密钥说明与许可边界
+├── THIRD_PARTY_NOTICES.md    数据来源与上游许可状态
+├── ACKNOWLEDGEMENTS.md       学习借鉴来源（非运行依赖）
 ├── scripts/
 │   ├── check_verse.py        近体诗与词格辅助校验
 │   ├── check_parallel.py     对偶形式辅助提示

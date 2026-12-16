@@ -108,9 +108,8 @@ class ParallelAndFu(unittest.TestCase):
     def test_fu_lists_candidates_without_judging_rhyme(self) -> None:
         """辞赋输出应去掉 Markdown 标题，并列出全部末字与韵部候选。"""
         text = (
-            "# 秋兴赋\n\n"
-            "秋气肃而木落，江山寂以流清。雁南翔而云远，月东升而露明。"
-            "于是登高台以望远，临曲水而怀生。\n"
+            "# 江行赋（教学拟作）\n\n"
+            "舟次江皋，日沉烟渚。风生芦岸，潮落沙浦。\n"
         )
         with tempfile.TemporaryDirectory() as td:
             fp = Path(td) / "赋.txt"
@@ -122,9 +121,9 @@ class ParallelAndFu(unittest.TestCase):
         self.assertGreaterEqual(data["段数"], 1)
         stanza = data["段"][0]
         self.assertNotIn("赋", stanza["全部末字"])
-        for ch in ("落", "清", "远", "明", "生"):
+        for ch in ("皋", "渚", "岸", "浦"):
             self.assertIn(ch, stanza["全部末字"])
-        for ch in ("清", "明", "生"):
+        for ch in ("渚", "浦"):
             self.assertIn(ch, stanza["句末字"])
         self.assertGreater(len(stanza["韵部分组"]), 0)
 
@@ -132,7 +131,7 @@ class ParallelAndFu(unittest.TestCase):
 class OfflineResources(unittest.TestCase):
     @unittest.skipUnless(
         (ROOT / "assets" / "guhanyu" / "guhanyu.json").is_file(),
-        "可选的 guhanyu 数据未安装（上游仓库未声明许可，发布版不随库分发）",
+        "本地 assets/guhanyu/guhanyu.json 未安装，跳过仅用本地 guhanyu 的离线查询检查",
     )
     def test_lookup_local_only(self) -> None:
         """离线查询应使用本地 guhanyu，且不要求网络或汉典页面。"""
@@ -148,7 +147,7 @@ class OfflineResources(unittest.TestCase):
 
     @unittest.skipUnless(
         list((ROOT / "assets" / "classical" / "division").glob("*.json")),
-        "可选的殆知阁分代语料未安装（上游仓库未声明许可，发布版不随库分发）",
+        "本地 assets/classical/division/*.json 未安装，跳过分代语料边界检查",
     )
     def test_dynasty_reports_corpus_limit(self) -> None:
         """分代统计输出必须说明是本库观察，不能当始见或断代结论。"""

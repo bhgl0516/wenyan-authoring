@@ -2,7 +2,11 @@
 # -*- coding: utf-8 -*-
 """wenyan-authoring :: fetch_data.py
 
-从各上游仓库/站点拉取韵书、词谱、训诂数据，落到 skill 的 assets/ 与 assets/guhanyu/。
+按需从各上游仓库/站点更新、补回韵书、词谱、训诂与诗词语料，落到 skill 的 assets/。
+当前公开快照已随库附带整理时取得的全部数据（可选 shuowen 除外）；本脚本不是首次运行的前置步骤。
+许可状态：chinese_word_rhyme / chinese-xinhua / chinese-poetry 为 MIT；guhanyu 与
+garychowcmu/daizhigev20 上游未声明开放许可，仅按来源原样保存，不因本脚本而获得再许可。
+详见仓库根目录 THIRD_PARTY_NOTICES.md。
 
 用法:
     python fetch_data.py --all
@@ -10,7 +14,7 @@
     python fetch_data.py --shuowen      # 说文解字（shuowen.org，逐字 JSON）
     python fetch_data.py --xinhua       # 中华新华字典（成语/词语/汉字）
     python fetch_data.py --guhanyu      # 古汉语常用字字典（单文件 JSON）
-    python fetch_data.py --poetry       # chinese-poetry（默认只取宋词，防爆盘）
+    python fetch_data.py --poetry       # chinese-poetry 选本 + 元曲
 
 设计要点:
   * 全部走 HTTPS 原始文件，不依赖 git clone，避免 291MB 全量数据集。
@@ -60,6 +64,7 @@ BIG_FILE_THRESHOLD = 10 * 1024 * 1024
 
 GUHANYU_SOURCES = {
     # ksanaforge/guhanyu —— 《古汉语常用字字典》3933 字，格式 [[字, 义项1, 义项2, ...], ...]
+    # 上游仓库未声明开放许可：不是 MIT；公开快照按来源附带，不作为本项目再许可的数据。
     "guhanyu.json": "https://raw.githubusercontent.com/ksanaforge/guhanyu/master/guhanyu.json",
     "guhanyu.lst": "https://raw.githubusercontent.com/ksanaforge/guhanyu/master/guhanyu.lst",
 }
@@ -80,6 +85,7 @@ ALLUSION_SOURCES = {
 }
 
 _CP = "https://raw.githubusercontent.com/chinese-poetry/chinese-poetry/master/"
+# 殆知阁总集：上游仓库未声明开放许可；仅按来源原样保存，派生数据同样不纳入本项目 MIT。
 _DZG = "https://raw.githubusercontent.com/garychowcmu/daizhigev20/master/"
 
 # ---------------------------------------------------- 先秦 / 汉魏语料（断代基准）
@@ -161,6 +167,7 @@ POETRY_SOURCES = {
     "唐诗三百首.json": _CP + "%E5%85%A8%E5%94%90%E8%AF%97/%E5%94%90%E8%AF%97%E4%B8%89%E7%99%BE%E9%A6%96.json",
     "宋词三百首.json": _CP + "%E5%AE%8B%E8%AF%8D/%E5%AE%8B%E8%AF%8D%E4%B8%89%E7%99%BE%E9%A6%96.json",
     "楚辞.json": _CP + "%E6%A5%9A%E8%BE%9E/chuci.json",
+    "元曲.json": _CP + "%E5%85%83%E6%9B%B2/yuanqu.json",
 }
 
 # 全量语料：仿写检测的覆盖面来源。分片存目录，用 --poetry-full 打开。
@@ -246,7 +253,7 @@ def fetch_xinhua(force: bool) -> None:
 
 
 def fetch_poetry(force: bool) -> None:
-    print("[语料·选本] chinese-poetry 唐诗三百首 / 宋词三百首 / 楚辞")
+    print("[语料·选本] chinese-poetry 唐诗三百首 / 宋词三百首 / 楚辞 / 元曲")
     for name, url in POETRY_SOURCES.items():
         download(url, POETRY_DIR / name, force=force)
 
@@ -432,7 +439,7 @@ def main() -> int:
     ap.add_argument("--guhanyu", action="store_true")
     ap.add_argument("--xinhua", action="store_true")
     ap.add_argument("--allusion", action="store_true", help="成语典故库（含典源）")
-    ap.add_argument("--poetry", action="store_true", help="语料选本（唐诗三百首/宋词三百首/楚辞）")
+    ap.add_argument("--poetry", action="store_true", help="语料选本（唐诗三百首/宋词三百首/楚辞/元曲）")
     ap.add_argument("--poetry-full", action="store_true",
                     help="全量唐诗+宋词（~40MB），仿写检测的覆盖面来源")
     ap.add_argument("--classical", action="store_true",
