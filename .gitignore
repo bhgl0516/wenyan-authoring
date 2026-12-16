@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Optional local data whose upstream repositories declare no explicit license.
+# These files remain usable on the local machine but must not be committed here.
+assets/guhanyu/
+assets/classical/raw/
+assets/classical/division/
+assets/classical/division_index.json
+
+# Optional data downloaded from third-party services at the user's request.
+assets/shuowen/
+
+# Local drafts, caches, and temporary files
+*.bak
+*.tmp
+.cache/
